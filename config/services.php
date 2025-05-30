@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'fraud_detection' => [
+        'api_key' => env('VIRUSTOTAL_API_KEY'),
+        'base_url' => env('FRAUD_DETECTION_BASE_URL', 'https://www.virustotal.com/api/v3/'),
+    ],
+
 ];
