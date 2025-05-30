@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\UserToken;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
+use Tymon\JWTAuth\Facades\JWTAuth;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Tymon\JWTAuth\Facades\JWTAuth;
 
 class UserController extends Controller {
     use ApiResponse;
@@ -132,6 +133,8 @@ class UserController extends Controller {
     public function logoutUser() {
 
         try {
+            $user = auth()->user();
+            UserToken::where('user_id', $user->id)->delete();
             JWTAuth::invalidate(JWTAuth::getToken());
 
             return $this->success([], 'Successfully logged out', 200);

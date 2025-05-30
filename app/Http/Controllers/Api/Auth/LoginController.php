@@ -7,6 +7,7 @@ use App\Mail\ForgotPasswordOtp;
 use App\Mail\RegistationOtp;
 use App\Models\EmailOtp;
 use App\Models\User;
+use App\Models\UserToken;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -92,6 +93,14 @@ class LoginController extends Controller {
                 }
 
                 $userData = auth()->user();
+
+                 // Delete old token if exists
+                    UserToken::where('user_id', $userData->id)->delete();
+
+                UserToken::create([
+                    'user_id' => $userData->id,
+                    'token' => $token,
+                ]);
 
                 $userData->setAttribute('token', $token);
 
