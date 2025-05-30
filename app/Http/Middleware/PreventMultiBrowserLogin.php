@@ -18,7 +18,8 @@ class PreventMultiBrowserLogin
     public function handle(Request $request, Closure $next): Response
     {
          $user = auth()->user();
-         $token = auth()->getToken()?->get();
+         $token = JWTAuth::getToken()->get();
+        //  return response()->json(['token'=>$token],200);
 
         if (!$user || !$token) {
             return response()->json(['message' => 'Unauthorized'], 401);

@@ -94,8 +94,18 @@ class LoginController extends Controller {
 
                 $userData = auth()->user();
 
-                 // Delete old token if exists
-                    UserToken::where('user_id', $userData->id)->delete();
+                 // Count current active tokens
+                $activeTokens = UserToken::where('user_id', $userData->id)
+                    ->orderBy('created_at', 'asc') // oldest first
+                    ->get();
+                 $userAgent = $request->userAgent();
+                //  return $userAgent;
+
+                    // If user has 3 or more devices already
+                if ($activeTokens->count() >= 3) {
+                    return $this->error([], 'You have reached  three devices allowed for login.', 403);
+                }
+
 
                 UserToken::create([
                     'user_id' => $userData->id,
