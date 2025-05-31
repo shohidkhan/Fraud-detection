@@ -73,7 +73,7 @@ class FraudDetectionController extends Controller
         ]);
         // return $urlScanResponse->json();
 
-        sleep(27);
+        // sleep(27);
         $analysisUrl = Http::withHeaders([
             'x-apikey' => config('services.fraud_detection.api_key'),
         ])->get($urlScanResponse['data']['links']['self']);
