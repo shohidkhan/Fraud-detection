@@ -52,7 +52,9 @@ class EmailScanningController extends Controller
             'links' => $analyzedEmailLinks,
             'resultContent' => $content,
         ];
-        return $data;
+
+        //data
+        return $this->success($data, 'Email content analyzed successfully.', 200);
 
     }
 
