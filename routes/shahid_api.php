@@ -14,6 +14,7 @@ Route::middleware(['jwt.verify'])->group(function () {
    Route::controller(FraudDetectionController::class)->group(function(){
        Route::post("/scan-file",  "scanFile");
        Route::post("/scan-url", "scanUrl");
+       Route::get("/all-scanned",'index');
    });
 
    Route::controller(EmailScanningController::class)->group(function(){

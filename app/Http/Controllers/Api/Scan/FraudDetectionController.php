@@ -14,8 +14,18 @@ use Illuminate\Support\Facades\Http;
 class FraudDetectionController extends Controller
 {
     use ApiResponse;
+
+
+    public function index()
+    {
+        $scans = Fraud::where('user_id', auth()->user()->id)->get();
+        return $this->success($scans, 'All scans retrieved successfully.', 200);
+    }
+
+
     public function scanFile(Request $request)
     {
+
 
         $request->validate([
             'file' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
@@ -110,6 +120,6 @@ class FraudDetectionController extends Controller
         // ]);
 
 
-        return $this->success($analysisUrl, 'Url is scanned successfully', 202);
+        return $this->success($analysisUrl, 'Url is scanned in processing', 202);
     }
 }
