@@ -110,6 +110,6 @@ class FraudDetectionController extends Controller
         // ]);
 
 
-        return $this->success([], 'Url is scanned successfully', 202);
+        return $this->success($analysisUrl, 'Url is scanned successfully', 202);
     }
 }
