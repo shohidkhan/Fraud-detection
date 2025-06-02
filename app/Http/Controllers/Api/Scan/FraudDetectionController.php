@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Api\Scan;
 
-use App\Http\Controllers\Controller;
-use App\Jobs\CheckFileScanResultJob;
+use Carbon\Carbon;
 use App\Models\Fraud;
 use App\Traits\ApiResponse;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Jobs\CheckUrlResultJob;
+use App\Http\Controllers\Controller;
+use App\Jobs\CheckFileScanResultJob;
 use Illuminate\Support\Facades\Http;
 
 class FraudDetectionController extends Controller
@@ -73,33 +74,42 @@ class FraudDetectionController extends Controller
         ]);
         // return $urlScanResponse->json();
 
+         $scanUrl=Fraud::create([
+                'user_id'=>auth()->user()->id,
+                'analysis_id' => $urlScanResponse['data']['id'],
+                'url' => $request->input('url') ?? null,
+                'uploaded_at' => Carbon::now()->format('Y-m-d'),
+            ]);
+
+            CheckUrlResultJob::dispatch($scanUrl);
+
         // sleep(27);
         $analysisUrl = Http::withHeaders([
             'x-apikey' => config('services.fraud_detection.api_key'),
         ])->get($urlScanResponse['data']['links']['self']);
 
 
-        $attributes= $analysisUrl['data']['attributes'];
-        $status = $attributes['status'];
-        if ($status !== 'completed') {
-            return $this->error('The URL scan is still in progress. Please check back later.', 202);
-        }
+        // $attributes= $analysisUrl['data']['attributes'];
+        // $status = $attributes['status'];
+        // if ($status !== 'completed') {
+        //     return $this->error('The URL scan is still in progress. Please check back later.', 202);
+        // }
 
-        $malicious = $attributes['stats']['malicious'] ?? 0;
-        $suspicious = $attributes['stats']['suspicious'] ?? 0;
-        $riskScore = $malicious + $suspicious;
+        // $malicious = $attributes['stats']['malicious'] ?? 0;
+        // $suspicious = $attributes['stats']['suspicious'] ?? 0;
+        // $riskScore = $malicious + $suspicious;
 
-        $fraud=Fraud::create([
-            'user_id' => auth()->user()->id,
-            'analysis_id' => $urlScanResponse['data']['id'],
-            'url' => $request->input('url'),
-            'type' => 'url',
-            'uploaded_at' => Carbon::now()->format('Y-m-d'),
-            'status' => $riskScore > 0 ? 'fraud' : 'safe',
-            'risk_score' => $riskScore,
-        ]);
+        // $fraud=Fraud::create([
+        //     'user_id' => auth()->user()->id,
+        //     'analysis_id' => $urlScanResponse['data']['id'],
+        //     'url' => $request->input('url'),
+        //     'type' => 'url',
+        //     'uploaded_at' => Carbon::now()->format('Y-m-d'),
+        //     'status' => $riskScore > 0 ? 'fraud' : 'safe',
+        //     'risk_score' => $riskScore,
+        // ]);
 
 
-        return $this->success($fraud, 'Url is scanned successfully', 202);
+        return $this->success([], 'Url is scanned successfully', 202);
     }
 }

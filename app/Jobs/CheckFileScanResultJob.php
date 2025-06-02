@@ -39,7 +39,7 @@ class CheckFileScanResultJob implements ShouldQueue
         $status= $attributes['status'];
 
         if($status !== 'completed'){
-            self::dispatch($this->scan)->delay(now()->addSeconds(10));
+            self::dispatch($this->scan)->delay(now()->addSeconds(3));
             return;
         }
 
