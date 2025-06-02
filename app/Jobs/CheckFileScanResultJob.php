@@ -28,7 +28,7 @@ class CheckFileScanResultJob implements ShouldQueue
         $baseUrl= config('services.fraud_detection.base_url');
         $apiKey = config('services.fraud_detection.api_key');
 
-        sleep(15);
+        // sleep(15);
 
         $response=Http::withHeaders([
             'x-apikey' => $apiKey,
