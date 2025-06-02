@@ -7,9 +7,6 @@ use App\Http\Controllers\Api\Contact\ContactController;
 use App\Http\Controllers\Api\Scan\EmailScanningController;
 use App\Http\Controllers\Api\Scan\FraudDetectionController;
 
-
-
-
 Route::middleware(['jwt.verify'])->group(function () {
    Route::post("/contact", [ContactController::class, "store"]);
 
