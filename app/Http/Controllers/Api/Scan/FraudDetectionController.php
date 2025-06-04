@@ -75,6 +75,7 @@ class FraudDetectionController extends Controller
         $request->validate([
             'url' => 'required|url',
         ]);
+        // dd(auth()->user()->id);
 
         // scan the domain for fraud detection
         $urlScanResponse = Http::withHeaders([
