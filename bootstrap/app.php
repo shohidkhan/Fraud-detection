@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\JWTMiddleware;
 use Illuminate\Foundation\Application;
 use App\Http\Middleware\PreventMultiBrowserLogin;
+use App\Http\Middleware\Subscribed;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
@@ -38,7 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'jwt.verify' => JWTMiddleware::class,
             'admin' => Admin::class,
-            'preventMutltiBrowserLogin' => PreventMultiBrowserLogin::class,
+            'preventMultiBrowserLogin' => PreventMultiBrowserLogin::class,
+            'subscribed' => Subscribed::class
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

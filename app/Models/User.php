@@ -11,10 +11,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Laravel\Cashier\Billable;
 
 class User extends Authenticatable implements JWTSubject
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable,Billable;
 
       /**
      * Get the identifier that will be stored in the JWT subject claim.
@@ -47,9 +48,6 @@ class User extends Authenticatable implements JWTSubject
         'password',
         'remember_token',
         'email_verified_at',
-        'role',
-        'provider',
-        'provider_id',
         'created_at',
         'updated_at',
         'deleted_at',
@@ -69,5 +67,6 @@ class User extends Authenticatable implements JWTSubject
             'id' => 'integer',
         ];
     }
+
 
 }

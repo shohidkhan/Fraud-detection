@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Http\Controllers\Api\Subscription;
+
+use Exception;
+use Stripe\Stripe;
+use App\Models\Plan;
+use App\Traits\ApiResponse;
+use Illuminate\Http\Request;
+use Stripe\Checkout\Session;
+use Laravel\Cashier\Checkout;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\FraudCount;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Validator;
+use Laravel\Cashier\Subscription;
+
+class SubscriptionController extends Controller
+{
+    use ApiResponse;
+
+
+
+    public function createCheckoutSession(Request $request){
+        $validator = Validator::make($request->all(), [
+            'slug' => 'required',
+            'success_redirect_url' => 'required|string',
+            'cancel_redirect_url' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error([],$validator->errors()->first(),422);
+        }
+
+        $plan = Plan::where('slug', $request->slug)->firstOrFail();
+
+        Stripe::setApiKey(config('services.stripe.stripe_secret'));
+
+
+        $currentSubscription = $request->user()->subscriptions()->latest()->first();
+
+        if($currentSubscription && ($currentSubscription->active() || $currentSubscription->onGracePeriod())){
+            $checkout = $request->user()
+            ->newSubscription($plan->slug, $plan->price_id)
+            ->checkout([
+                'success_url' => $request->success_redirect_url,
+                'cancel_url' => $request->cancel_redirect_url,
+            ]);
+
+            FraudCount::updateOrCreate([
+                'user_id'=>auth()->user()->id,
+                'plan_id'=>$plan->id,
+            ]
+            );
+
+            return $this->success($checkout->url,'make payment',200);
+        }
+
+        $checkout = $request->user()
+            ->newSubscription($plan->slug, $plan->price_id)
+            ->checkout([
+                'success_url' => $request->success_redirect_url,
+                'cancel_url' => $request->cancel_redirect_url,
+            ]);
+
+        FraudCount::updateOrCreate([
+            'user_id'=>auth()->user()->id,
+            'plan_id'=>$plan->id,
+        ]
+        );
+
+        return $this->success($checkout->url,'make payment',200);
+    }
+
+    public function SuccessPayment(){
+        return "success";
+    }
+    public function CancelPayment(){
+        return "cancel";
+    }
+
+    public function suggested(){
+        return "Purchase our plan please";
+    }
+
+
+    public function cancelSubscription(Request $request)
+        {
+            $subscription = $request->user()->subscriptions()->latest()->first();
+            $isCanceled=false;
+            if (!$subscription) {
+                return $this->error([], 'No active subscription found.', 404);
+            }
+
+            if ($subscription->canceled()) {
+                $isCanceled=true;
+                $subscriptionData=[
+                    'subscription'=>$subscription,
+                    'isCanceled'=>$isCanceled
+                ];
+                return $this->error($subscriptionData, 'You have already canceled this subscription.', 422);
+            }
+
+            $subscription->cancel();
+
+            return $this->success(
+                $subscription,
+                "Your subscription has been cancelled.",
+                200
+            );
+    }
+
+    public function freeTrialSubscription(Request $request){
+         $validator = Validator::make($request->all(), [
+
+            'success_redirect_url' => 'required|string',
+            'cancel_redirect_url' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error([],$validator->errors()->first(),422);
+        }
+
+        $user = $request->user();
+        $plan = Plan::where('slug', 'free')->first();
+
+            // return $plan;
+        if ($user->trial_used) {
+            $isTrialUsed = [
+                'isTrialUsed'=>$user->trial_used
+            ];
+
+            return $this->error($isTrialUsed,'You have already used your free trial. Please purchase a plan to continue.',422);
+        }
+
+        Stripe::setApiKey(config('services.stripe.stripe_secret'));
+
+        $checkout = $request->user()
+            ->newSubscription($plan->slug, $plan->price_id)
+            ->trialDays(7)
+            ->checkout([
+                'success_url' => $request->success_redirect_url,
+                'cancel_url' => $request->cancel_redirect_url,
+            ]);
+
+        FraudCount::create([
+            'user_id'=>auth()->user()->id,
+            'plan_id'=>$plan->id,
+        ]);
+
+        $user->trial_ends_at=Carbon::now()->addDays(7);
+
+        $user->trial_used = true;
+
+        $user->save();
+        return $this->success($checkout->url,'make payment',200);
+    }
+
+
+}
+

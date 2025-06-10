@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Scan;
 
 use GuzzleHttp\Client;
+use App\Models\FraudCount;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -52,6 +53,9 @@ class EmailScanningController extends Controller
             'links' => $analyzedEmailLinks,
             'resultContent' => $content,
         ];
+
+        $FraudCount=FraudCount::where('user_id',auth()->user()->id)->first();
+        $FraudCount->increment('email_scan_count',1);
 
         //data
         return $this->success($data, 'Email content analyzed successfully.', 200);

@@ -41,4 +41,11 @@ return [
         'openai_api_key' => env('OPENAI_API_KEY'),
     ],
 
+    'stripe'=>[
+        'model' => App\Models\User::class,
+        'stripe_key' => env('STRIPE_KEY'),
+        'stripe_secret' => env('STRIPE_SECRET'),
+        'webhook_secret'=>env('STRIPE_WEBHOOK_SECRET')
+    ],
+
 ];
