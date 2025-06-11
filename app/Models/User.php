@@ -15,6 +15,7 @@ use Laravel\Cashier\Billable;
 
 class User extends Authenticatable implements JWTSubject
 {
+    
     use HasFactory, Notifiable,Billable;
 
       /**
