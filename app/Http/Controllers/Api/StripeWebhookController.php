@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\FraudCount;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
 
 class StripeWebhookController extends Controller
 {
@@ -24,11 +25,16 @@ class StripeWebhookController extends Controller
         try{
            $event=Webhook::constructEvent($payload,$signature_header,$webHookSecret);
         }catch(Exception $e){
+            Log::error('Stripe Webhook error: ' . $e->getMessage());
             return response('Invalid signature', 400);
         }
+         Log::info('Stripe Webhook event received:', ['type' => $event->type, 'payload' => $event]);
 
         if( $event->type == 'checkout.session.completed'){
+
+
             $session=$event->data->object;
+            Log::info('Checkout Session Completed:', ['session' => $session]);
 
             // Get the customer from the session
             $customerId = $session->customer;
@@ -36,9 +42,11 @@ class StripeWebhookController extends Controller
             $user = User::where('stripe_id', $customerId)->first();
 
             if ($user) {
-                $subscriptionId = $session->subscription;
+
+
 
                 if($session->amount_total == 0){
+                    Log::info('User found for Stripe Customer ID:', ['user_id' => $user->id,'trial_used'=>'yes']);
                     $currentTime=Carbon::now();
                     $trialEndsAt = Carbon::createFromTimestamp($currentTime);
                     // Save to user

@@ -128,9 +128,8 @@ class SubscriptionController extends Controller
             // return $plan;
         if ($user->trial_used) {
             $isTrialUsed = [
-                'isTrialUsed'=>$user->trial_used
+                'isTrialUsed'=>true
             ];
-
             return $this->error($isTrialUsed,'You have already used your free trial. Please purchase a plan to continue.',422);
         }
 
