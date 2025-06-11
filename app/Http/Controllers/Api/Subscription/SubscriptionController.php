@@ -142,18 +142,12 @@ class SubscriptionController extends Controller
             ->checkout([
                 'success_url' => $request->success_redirect_url,
                 'cancel_url' => $request->cancel_redirect_url,
+                'metadata' => [
+                    'price_id' => $plan->price_id, // required for webhook to detect plan
+                ],
             ]);
 
-        FraudCount::create([
-            'user_id'=>auth()->user()->id,
-            'plan_id'=>$plan->id,
-        ]);
 
-        $user->trial_ends_at=Carbon::now()->addDays(7);
-
-        $user->trial_used = true;
-
-        $user->save();
         return $this->success($checkout->url,'make payment',200);
     }
 

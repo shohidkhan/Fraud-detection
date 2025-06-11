@@ -3,6 +3,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\StripeWebhookController;
 use App\Http\Controllers\Api\Contact\ContactController;
 use App\Http\Controllers\Api\Scan\EmailScanningController;
 use App\Http\Controllers\Api\Scan\FraudDetectionController;
@@ -32,5 +33,7 @@ Route::middleware(['jwt.verify'])->group(function () {
         Route::get('/cancel','CancelPayment');
         Route::get('/suggested','suggested');
         Route::post('/free-trial','freeTrialSubscription');
+        Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
+
    });
 });
