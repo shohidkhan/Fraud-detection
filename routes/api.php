@@ -87,3 +87,4 @@ Route::group(['middleware' => ['jwt.verify']], function () {
         Route::delete('/delete', 'deleteUser');
     });
 });
+

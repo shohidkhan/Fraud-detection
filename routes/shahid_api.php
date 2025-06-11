@@ -33,7 +33,9 @@ Route::middleware(['jwt.verify'])->group(function () {
         Route::get('/cancel','CancelPayment');
         Route::get('/suggested','suggested');
         Route::post('/free-trial','freeTrialSubscription');
-        Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
+
 
    });
 });
+
+Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
