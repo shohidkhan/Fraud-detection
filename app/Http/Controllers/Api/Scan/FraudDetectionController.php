@@ -76,10 +76,10 @@ class FraudDetectionController extends Controller
 
     public function scanUrl(Request $request)
     {
-       return $request->user()->onTrial() ? 'yes' : 'no';
-        $request->validate([
-            'url' => 'required|url',
-        ]);
+    //    return $request->user()->onTrial() ? 'yes' : 'no';
+    //     $request->validate([
+    //         'url' => 'required|url',
+    //     ]);
         // dd(auth()->user()->id);
 
         $currentSubscription=$request->user()->subscriptions()->latest()->first();;
