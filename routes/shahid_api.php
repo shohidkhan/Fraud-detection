@@ -36,4 +36,4 @@ Route::middleware(['jwt.verify'])->group(function () {
    });
 });
 
-// Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
+Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
