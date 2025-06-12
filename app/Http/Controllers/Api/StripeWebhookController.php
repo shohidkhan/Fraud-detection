@@ -77,7 +77,7 @@ class StripeWebhookController extends Controller
                         'user_id' => $user->id,
                         'type'=>$type,
                         'stripe_id'=>$stripeSubscriptionId,
-                        'stripe'=>'active',
+                        'stripe_status'=>'active',
                         'stripe_price'=>$stripePriceId,
                         'quantity'=>1,
                     ]);
