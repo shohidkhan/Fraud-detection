@@ -10,8 +10,11 @@ use App\Models\Plan;
 use App\Models\User;
 use App\Models\FraudCount;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
+use Laravel\Cashier\Subscription;
 use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Laravel\Cashier\SubscriptionItem;
+use Stripe\Subscription as StripeSubscription;
 
 class StripeWebhookController extends Controller
 {
@@ -42,39 +45,67 @@ class StripeWebhookController extends Controller
             $user = User::where('stripe_id', $customerId)->first();
 
             if ($user) {
-
-
-
                 if($session->amount_total == 0){
                     Log::info('User found for Stripe Customer ID:', ['user_id' => $user->id,'trial_used'=>'yes']);
-                    $currentTime=Carbon::now();
-                    $trialEndsAt = Carbon::createFromTimestamp($currentTime);
+                    $EndTime=Carbon::now()->addDays(7);
                     // Save to user
-                    $user->trial_ends_at = $trialEndsAt;
+                    $user->trial_ends_at = $EndTime;
                     $user->trial_used = true;
                     $user->save();
+
+                    $stripePriceId = $session->metadata->price_id ?? null;
+                    // Find plan in your local DB
+                    $plan = Plan::where('price_id', $stripePriceId)->first();
+                    if ($plan) {
+                        // Insert into fraud_counts table
+                        FraudCount::updateOrCreate([
+                            'user_id'          => $user->id,
+                            'plan_id'          => $plan->id
+                        ]);
+                    }
+                }else{
+
+                    $stripePriceId = $session->metadata->price_id ?? null;
+                    $user_id = $session->metadata->user_id ?? null;
+                    $type = $session->metadata->type ?? null;
+                    $stripeSubscriptionId = $session->subscription ?? null;
+                    Stripe::setApiKey(config('services.stripe.stripe_secret'));
+                     // Fetch subscription details from Stripe
+                    $StripeSubscription = StripeSubscription::retrieve($stripeSubscriptionId);
+                    $items = $StripeSubscription->items->data;
+                    $localSubscription=Subscription::create([
+                        'user_id' => $user_id,
+                        'type'=>$type,
+                        'stripe_id'=>$stripeSubscriptionId,
+                        'stripe'=>'active',
+                        'stripe_price'=>$stripePriceId,
+                        'quantity'=>1,
+                    ]);
+
+                    foreach($items as $item){
+                        $subscriptionItemId = $item->id;
+                        // Save or update in your local subscription_items table
+                        SubscriptionItem::updateOrCreate(
+                            [
+                                'subscription_id' => $localSubscription->id,
+                                'stripe_price' => $stripePriceId,
+                            ],
+                            [
+                                'stripe_id' => $subscriptionItemId,
+                            ]
+                        );
+                    }
+                    $plan = Plan::where('price_id', $stripePriceId)->first();
+                    FraudCount::updateOrCreate([
+                        'user_id'          => $user->id,
+                        'plan_id'          => $plan->id
+                    ]);
                 }
 
                 // // Find the local subscription record (in your subscriptions table)
                 // $subscription = $user->subscriptions()
                 //                      ->where('stripe_id', $subscriptionId)
                 //                      ->first();
-
-
-
-                $stripePriceId = $session->metadata->price_id ?? null;
-
-
-                // Find plan in your local DB
-                $plan = Plan::where('price_id', $stripePriceId)->first();
-
-                if ($plan) {
-                    // Insert into fraud_counts table
-                    FraudCount::updateOrCreate([
-                        'user_id'          => $user->id,
-                        'plan_id'          => $plan->id
-                    ]);
-                }
             }
         }
 

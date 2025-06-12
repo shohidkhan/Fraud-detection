@@ -46,13 +46,14 @@ class SubscriptionController extends Controller
             ->checkout([
                 'success_url' => $request->success_redirect_url,
                 'cancel_url' => $request->cancel_redirect_url,
+                 'metadata' => [
+                    'price_id' => $plan->price_id,
+                    'type'=>$plan->slug,
+                    'product_id'=>$plan->product_id
+                ],
             ]);
 
-            FraudCount::updateOrCreate([
-                'user_id'=>auth()->user()->id,
-                'plan_id'=>$plan->id,
-            ]
-            );
+
 
             return $this->success($checkout->url,'make payment',200);
         }
@@ -62,13 +63,20 @@ class SubscriptionController extends Controller
             ->checkout([
                 'success_url' => $request->success_redirect_url,
                 'cancel_url' => $request->cancel_redirect_url,
+                 'metadata' => [
+                    'price_id' => $plan->price_id,
+                    'type'=>$plan->slug,
+                    'product_id'=>$plan->product_id
+                ],
             ]);
+        // $checkout = $request->user()
+        //     ->newSubscription($plan->slug, $plan->price_id)
+        //     ->checkout([
+        //         'success_url' => $request->success_redirect_url,
+        //         'cancel_url' => $request->cancel_redirect_url,
+        //     ]);
 
-        FraudCount::updateOrCreate([
-            'user_id'=>auth()->user()->id,
-            'plan_id'=>$plan->id,
-        ]
-        );
+
 
         return $this->success($checkout->url,'make payment',200);
     }
@@ -141,8 +149,10 @@ class SubscriptionController extends Controller
             ->checkout([
                 'success_url' => $request->success_redirect_url,
                 'cancel_url' => $request->cancel_redirect_url,
-                'metadata' => [
-                    'price_id' => $plan->price_id, // required for webhook to detect plan
+                 'metadata' => [
+                    'price_id' => $plan->price_id,
+                    'type'=>$plan->slug,
+                    'product_id'=>$plan->product_id
                 ],
             ]);
 
