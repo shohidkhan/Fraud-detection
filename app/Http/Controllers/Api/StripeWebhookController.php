@@ -69,6 +69,7 @@ class StripeWebhookController extends Controller
                     $user_id = $session->metadata->user_id ?? null;
                     $type = $session->metadata->type ?? null;
                     $stripeSubscriptionId = $session->subscription ?? null;
+                    $product_id= $session->metadata->product_id ?? null;
                     Stripe::setApiKey(config('services.stripe.stripe_secret'));
                      // Fetch subscription details from Stripe
                     $StripeSubscription = StripeSubscription::retrieve($stripeSubscriptionId);
@@ -92,6 +93,8 @@ class StripeWebhookController extends Controller
                             ],
                             [
                                 'stripe_id' => $subscriptionItemId,
+                                'stripe_product'=>$product_id,
+                                'quantity'=>1
                             ]
                         );
                     }
