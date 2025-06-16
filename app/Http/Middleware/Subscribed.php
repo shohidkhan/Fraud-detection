@@ -43,20 +43,20 @@ class Subscribed
             if (!$currentSubscription) {
                 // No subscription exists — check user trial
                 if (! $request->user()->onTrial()) {
-                    return $this->error([], 'You must subscribe to access this resource. or Your trial period expired. Please purchase our plan to continue', 403);
+                    return $this->error([], 'You must subscribe to access this resource. or Your trial period expired. Please purchase our plan to continue', 422);
                 }
             } else {
                 // Subscription exists — check its state
                 if ($currentSubscription->ended()) {
-                    return $this->error([], 'Your subscription has expired.', 403);
+                    return $this->error([], 'Your subscription has expired.', 422);
                 }
 
                 if ($currentSubscription->canceled() && ! $currentSubscription->onGracePeriod()) {
-                    return $this->error([], 'Your subscription is cancelled.', 403);
+                    return $this->error([], 'Your subscription is cancelled.', 422);
                 }
 
                 if (! $currentSubscription->active()) {
-                    return $this->error([], 'Your subscription is not active.', 403);
+                    return $this->error([], 'Your subscription is not active.', 422);
                 }
             }
 
