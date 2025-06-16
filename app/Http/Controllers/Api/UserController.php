@@ -28,6 +28,39 @@ class UserController extends Controller {
             return $this->error([], 'User Not Found', 404);
         }
 
+         if($user->role != 'admin'){
+                    $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscriptions()->latest()->first() : $user->subscriptions()->latest()->first();
+
+                        // return $subscription;
+
+                        if(!$subscription){
+                            $isSubscribed=false;
+                            $isSubscriptionExpired=false;
+                            if($user->onTrial()){
+                                $isTrial=true;
+                            }else{
+                                $isTrial=false;
+                            }
+                        }else{
+                            if($subscription && ($subscription->active() || $subscription->onGracePeriod())){
+                                $isSubscribed=true;
+                            }
+
+                            if($subscription->ended()){
+                                $isSubscriptionExpired=false;
+                            }
+
+                            if($user->onTrial()){
+                                $isTrial=true;
+                            }
+                        }
+            }
+
+            $user->setAttribute('isSubscribed', $isSubscribed);
+                $user->setAttribute('isSubscriptionExpired', $isSubscriptionExpired);
+                $user->setAttribute('isTrial', $isTrial);
+
+
         return $this->success($user, 'User data fetched successfully', 200);
     }
 

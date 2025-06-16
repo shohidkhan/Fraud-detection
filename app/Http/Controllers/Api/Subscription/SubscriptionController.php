@@ -122,9 +122,13 @@ class SubscriptionController extends Controller
         $user = $request->user();
         $plan = Plan::where('slug', 'free')->first();
 
-        $isSubscribed=$user->subscriptions();
+        $isSubscribed = $user->subscriptions()->get();
 
-        return $isSubscribed;
+        if($isSubscribed->isNotEmpty()){
+            return $this->error($isSubscribed,'You can not use free trial. To continue pleas upgrade your plan.');
+        }
+
+        // return $isSubscribed;
 
             // return $plan;
         if ($user->trial_used) {

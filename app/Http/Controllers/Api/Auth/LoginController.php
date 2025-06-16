@@ -137,9 +137,6 @@ class LoginController extends Controller {
                                 $isTrial=true;
                             }
                         }
-
-
-
                 }
 
 
