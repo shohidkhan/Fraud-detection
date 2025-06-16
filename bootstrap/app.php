@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\Admin;
+use App\Http\Middleware\IsEnterpriseUser;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\JWTMiddleware;
 use Illuminate\Foundation\Application;
@@ -40,7 +41,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'jwt.verify' => JWTMiddleware::class,
             'admin' => Admin::class,
             'preventMultiBrowserLogin' => PreventMultiBrowserLogin::class,
-            'subscribed' => Subscribed::class
+            'subscribed' => Subscribed::class,
+            'enterpriseUser' => IsEnterpriseUser::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

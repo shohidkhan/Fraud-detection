@@ -15,6 +15,7 @@ use App\Models\FraudCount;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Cashier\Subscription;
+use Stripe\Product;
 
 class SubscriptionController extends Controller
 {
@@ -33,7 +34,7 @@ class SubscriptionController extends Controller
             return $this->error([],$validator->errors()->first(),422);
         }
 
-        $plan = Plan::where('slug', $request->slug)->firstOrFail();
+        $plan = Plan::where('slug', $request->slug)->first();
 
         Stripe::setApiKey(config('services.stripe.stripe_secret'));
 
@@ -52,9 +53,6 @@ class SubscriptionController extends Controller
                     'product_id'=>$plan->product_id
                 ],
             ]);
-
-
-
             return $this->success($checkout->url,'make payment',200);
         }
 
@@ -69,15 +67,6 @@ class SubscriptionController extends Controller
                     'product_id'=>$plan->product_id
                 ],
             ]);
-        // $checkout = $request->user()
-        //     ->newSubscription($plan->slug, $plan->price_id)
-        //     ->checkout([
-        //         'success_url' => $request->success_redirect_url,
-        //         'cancel_url' => $request->cancel_redirect_url,
-        //     ]);
-
-
-
         return $this->success($checkout->url,'make payment',200);
     }
 
@@ -159,6 +148,51 @@ class SubscriptionController extends Controller
 
         return $this->success($checkout->url,'make payment',200);
     }
+
+
+   public function subscriptionDetails(Request $request){
+        $userSubscription = Subscription::where('user_id', auth()->user()->id)->latest()->first();
+
+        if (!$userSubscription) {
+            return $this->error([], 'You do not have a subscription', 422);
+        }
+
+        $plan = Plan::where('price_id', $userSubscription->stripe_price)->first();
+
+        if (!$plan) {
+            return $this->error([], 'No plan found for this subscription', 422);
+        }
+
+        Stripe::setApiKey(config('services.stripe.stripe_secret'));
+
+        $product = Product::retrieve($plan->product_id);
+
+        $subscription = auth()->user()->subscription($plan->slug);
+
+        $isSubscriptionActive = false;
+        $currentPeriodEnd = false;
+
+        if ($subscription && $subscription->valid()) {
+            $stripeSubscription = $subscription->asStripeSubscription();
+
+            $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
+                ->format('D, F d, Y, g:i A');
+
+            $isSubscriptionActive = true;
+        }
+        $userRole=auth()->user()->role;
+
+        $userSubscriptionDetails = [
+            'description' => $product->description ?? '',
+            'plan' => $plan->name,
+            'isSubscriptionActive' => $isSubscriptionActive,
+            'expire_date' => $currentPeriodEnd,
+            'userRole'=>$userRole
+        ];
+
+        return $userSubscriptionDetails;
+    }
+
 
 
 }

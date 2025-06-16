@@ -93,18 +93,46 @@ class LoginController extends Controller {
                 }
 
                 $userData = auth()->user();
+                $isSubscribed=false;
+                $isTrial=false;
+                $isSubscriptionExpired=false;
 
                  // Count current active tokens
                 $activeTokens = UserToken::where('user_id', $userData->id)
                     ->orderBy('created_at', 'asc') // oldest first
                     ->get();
-                 $userAgent = $request->userAgent();
+                 $userAgent = $request->userAgent(); // give browser name
                 //  return $userAgent;
 
-                    // If user has 3 or more devices already
-                if ($activeTokens->count() >= 3) {
-                    return $this->error([], 'You have reached  three devices allowed for login.', 403);
+
+                if($userData->role != 'admin'){
+                    $subscription = $userData->enterpriseUser ? $userData->enterpriseUser->subscriptions()->latest()->first() : $userData->subscriptions()->latest()->first();
+
+                        // return $subscription;
+
+
+                        if($subscription->type !== 'enterprise'){
+                            if ($activeTokens->count() >= 3) {
+                                return $this->error([], 'You have reached  three devices allowed for login. Please log out from others devices.', 403);
+                            }
+                        }
+
+                        if($subscription && ($subscription->active() || $subscription->onGracePeriod())){
+                            $isSubscribed=true;
+                        }
+
+                        if($subscription->ended()){
+                            $isSubscriptionExpired=false;
+                        }
+
+                        if($userData->onTrial()){
+                            $isTrial=true;
+                        }
                 }
+
+
+
+
 
 
                 UserToken::create([
@@ -113,6 +141,11 @@ class LoginController extends Controller {
                 ]);
 
                 $userData->setAttribute('token', $token);
+                $userData->setAttribute('isSubscribed', $isSubscribed);
+                $userData->setAttribute('isSubscriptionExpired', $isSubscriptionExpired);
+                $userData->setAttribute('isTrial', $isTrial);
+
+                // $userData->load([$isSubscribed,$isSubscriptionExpired,$isTrial]);
 
         } else {
             return $this->error([], 'Invalid credentials', 401);

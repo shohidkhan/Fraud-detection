@@ -74,6 +74,8 @@ class StripeWebhookController extends Controller
                      // Fetch subscription details from Stripe
                     $StripeSubscription = StripeSubscription::retrieve($stripeSubscriptionId);
                     $items = $StripeSubscription->items->data;
+
+                    
                     $localSubscription=Subscription::create([
                         'user_id' => $user->id,
                         'type'=>$type,

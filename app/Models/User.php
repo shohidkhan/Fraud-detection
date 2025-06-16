@@ -12,10 +12,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Laravel\Cashier\Billable;
+use Laravel\Cashier\Subscription;
 
 class User extends Authenticatable implements JWTSubject
 {
-    
+
     use HasFactory, Notifiable,Billable;
 
       /**
@@ -66,7 +67,22 @@ class User extends Authenticatable implements JWTSubject
             'agree_to_terms' => 'boolean',
             'is_premium' => 'boolean',
             'id' => 'integer',
+            'trial_ends_at' => 'datetime',
         ];
+    }
+
+
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+
+    public function enterpriseUser(){
+        return $this->belongsTo(User::class,'user_id');
+    }
+    public function employees(){
+        return $this->hasMany(User::class,'user_id');
     }
 
 
