@@ -110,24 +110,36 @@ class LoginController extends Controller {
 
                         // return $subscription;
 
+                        if(!$subscription){
+                            $isSubscribed=false;
+                            $isSubscriptionExpired=false;
+                            if($userData->onTrial()){
+                                $isTrial=true;
+                            }else{
+                                $isTrial=false;
+                            }
+                        }else{
+                             if($subscription->type !== 'enterprise'){
+                                if ($activeTokens->count() >= 3) {
+                                    return $this->error([], 'You have reached  three devices allowed for login. Please log out from others devices.', 403);
+                                }
+                            }
 
-                        if($subscription->type !== 'enterprise'){
-                            if ($activeTokens->count() >= 3) {
-                                return $this->error([], 'You have reached  three devices allowed for login. Please log out from others devices.', 403);
+                            if($subscription && ($subscription->active() || $subscription->onGracePeriod())){
+                                $isSubscribed=true;
+                            }
+
+                            if($subscription->ended()){
+                                $isSubscriptionExpired=false;
+                            }
+
+                            if($userData->onTrial()){
+                                $isTrial=true;
                             }
                         }
 
-                        if($subscription && ($subscription->active() || $subscription->onGracePeriod())){
-                            $isSubscribed=true;
-                        }
 
-                        if($subscription->ended()){
-                            $isSubscriptionExpired=false;
-                        }
 
-                        if($userData->onTrial()){
-                            $isTrial=true;
-                        }
                 }
 
 
