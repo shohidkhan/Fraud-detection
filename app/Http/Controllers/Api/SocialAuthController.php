@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use App\Http\Controllers\Controller;
+use App\Models\UserToken;
 use Illuminate\Support\Facades\Http;
 
 class SocialAuthController extends Controller
@@ -28,6 +29,9 @@ class SocialAuthController extends Controller
 
         // Check if the user already exists in the database
         $user = User::where('email', $request->email)->first();
+        $isSubscribed=false;
+                $isTrial=false;
+                $isSubscriptionExpired=false;
 
         // Initialize the path for storing the avatar
         $avatarPath = null;
@@ -62,12 +66,16 @@ class SocialAuthController extends Controller
         if (!$user) {
             // If user does not exist, create a new user including the avatar
             $user = User::create([
-                'name'           => $request->username,
-                'email'          => $request->email,
-                'avatar'         => $avatarPath, // Save avatar URL
-                'provider'       => $request->provider,
-                'password'       => bcrypt(Str::random(16)), // Generate a random password
-                'agree_to_terms' => false,
+                'name'                  => $request->username,
+                'email'                 => $request->email,
+                'avatar'                => $avatarPath, // Save avatar URL
+                'provider'              => $request->provider,
+                'password'              => bcrypt(Str::random(16)), // Generate a random password
+                'agree_to_terms'        => false,
+                'isSubscribed'          =>$isSubscribed,
+                'isTrial'               =>$isTrial,
+                'isSubscriptionExpired' => $isSubscriptionExpired,
+
             ]);
         } else {
             // Update user information if necessary (e.g., name, avatar)
@@ -80,15 +88,69 @@ class SocialAuthController extends Controller
         // Generate JWT token for the existing or newly created user
         $token = JWTAuth::fromUser($user);
 
+        $activeTokens = UserToken::where('user_id', $user->id)
+                    ->orderBy('created_at', 'asc') // oldest first
+                    ->get();
+
+        if($user->role != 'admin'){
+                    $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscriptions()->latest()->first() : $user->subscriptions()->latest()->first();
+
+                        // return $subscription;
+
+                        if(!$subscription){
+                            $isSubscribed=false;
+                            $isSubscriptionExpired=false;
+                            if($user->onTrial()){
+                                $isTrial=true;
+                            }else{
+                                $isTrial=false;
+                            }
+                        }else{
+                             if($subscription->type !== 'enterprise'){
+                                if ($activeTokens->count() >= 3) {
+                                    return $this->error([], 'You have reached  three devices allowed for login. Please log out from others devices.', 422);
+                                }
+                            }
+
+                            if($subscription && ($subscription->active() || $subscription->onGracePeriod())){
+                                $isSubscribed=true;
+                            }
+
+                            if($subscription->ended()){
+                                $isSubscriptionExpired=false;
+                            }
+
+                            if($user->onTrial()){
+                                $isTrial=true;
+                            }
+                        }
+
+
+
+                }
+
+
+
+
+
+
+                UserToken::create([
+                    'user_id' => $user->id,
+                    'token' => $token,
+                ]);
+
         // Prepare response data
         $responseData = [
-            'id'       => $user->id,
-            'name'     => $user->name,
-            'email'    => $user->email,
-            'avatar'   => $user->avatar,
-            'provider' => $user->provider,
-            'agree_to_terms' => $user->agree_to_terms,
-            'token'    => $token,
+            'id'                    => $user->id,
+            'name'                  => $user->name,
+            'email'                 => $user->email,
+            'avatar'                => $user->avatar,
+            'provider'              => $user->provider,
+            'agree_to_terms'        => $user->agree_to_terms,
+            'token'                 => $token,
+            'isSubscribed'          =>$isSubscribed,
+            'isTrial'               =>$isTrial,
+            'isSubscriptionExpired' => $isSubscriptionExpired,
         ];
 
         return $this->success($responseData, 'User authenticated successfully', 200);
