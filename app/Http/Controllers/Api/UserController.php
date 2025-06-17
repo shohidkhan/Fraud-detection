@@ -28,6 +28,10 @@ class UserController extends Controller {
             return $this->error([], 'User Not Found', 404);
         }
 
+        $isSubscribed=false;
+                $isTrial=false;
+                $isSubscriptionExpired=false;
+
          if($user->role != 'admin'){
                     $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscriptions()->latest()->first() : $user->subscriptions()->latest()->first();
 

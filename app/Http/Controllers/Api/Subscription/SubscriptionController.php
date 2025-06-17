@@ -110,14 +110,19 @@ class SubscriptionController extends Controller
 
     public function freeTrialSubscription(Request $request){
          $validator = Validator::make($request->all(), [
-
             'success_redirect_url' => 'required|string',
             'cancel_redirect_url' => 'required|string',
+            'email'=>'required|email'
         ]);
 
         if ($validator->fails()) {
             return $this->error([],$validator->errors()->first(),422);
         }
+
+
+
+
+
 
         $user = $request->user();
         $plan = Plan::where('slug', 'free')->first();
