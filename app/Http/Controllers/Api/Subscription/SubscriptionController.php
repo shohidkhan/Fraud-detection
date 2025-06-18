@@ -124,7 +124,10 @@ class SubscriptionController extends Controller
 
 
 
+
         $user = $request->user();
+
+        // return $user;
         $plan = Plan::where('slug', 'free')->first();
 
         $isSubscribed = $user->subscriptions()->get();

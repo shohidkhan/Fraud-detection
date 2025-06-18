@@ -22,9 +22,10 @@ class FraudDetectionController extends Controller
     use ApiResponse;
 
 
-    public function index()
-    {
-        $scans = Fraud::where('user_id', auth()->user()->id)->get();
+    public function index(){
+
+        $user = auth()->user();
+        $scans = Fraud::where('user_id', $user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->get();
 
         // return $scans;
 
@@ -215,6 +216,32 @@ class FraudDetectionController extends Controller
 
 
         return $this->success([], 'File is being scanned for fraud detection. Please check it later.', 202);
+    }
+
+
+    public function getScannedFiles(){
+
+        $user = auth()->user();
+
+        $scannedFiles=Fraud::where('user_id',$user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->where('type','file')->get();
+
+        if($scannedFiles->isEmpty()){
+            return $this->error([],'No scanned files found.',422);
+        }
+
+        return $this->success($scannedFiles,'scanned files',200);
+    }
+    public function getScannedUrls(){
+
+        $user = auth()->user();
+
+        $scannedFiles=Fraud::where('user_id',$user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->where('type','url')->get();
+
+        if($scannedFiles->isEmpty()){
+            return $this->error([],'No scanned files found.',422);
+        }
+
+        return $this->success($scannedFiles,'scanned files',200);
     }
 
 }

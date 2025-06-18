@@ -124,20 +124,11 @@ class SocialAuthController extends Controller
                                 $isTrial=true;
                             }
                         }
-
-
-
                 }
-
-
-
-
-
-
-                UserToken::create([
-                    'user_id' => $user->id,
-                    'token' => $token,
-                ]);
+        UserToken::create([
+            'user_id' => $user->id,
+            'token' => $token,
+        ]);
 
         // Prepare response data
         $responseData = [
