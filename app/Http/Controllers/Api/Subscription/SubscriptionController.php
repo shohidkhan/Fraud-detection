@@ -162,7 +162,9 @@ class SubscriptionController extends Controller
 
 
    public function subscriptionDetails(Request $request){
-        $userSubscription = Subscription::where('user_id', auth()->user()->id)->latest()->first();
+
+        $user = auth()->user();
+        $userSubscription = Subscription::where('user_id', $user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->latest()->first();
 
         // if (!$userSubscription) {
         //     return $this->error([], 'You do not have a subscription', 422);
