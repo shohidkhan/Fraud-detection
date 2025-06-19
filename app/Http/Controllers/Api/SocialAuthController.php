@@ -30,8 +30,8 @@ class SocialAuthController extends Controller
         // Check if the user already exists in the database
         $user = User::where('email', $request->email)->first();
         $isSubscribed=false;
-                $isTrial=false;
-                $isSubscriptionExpired=false;
+        $isTrial=false;
+        $isSubscriptionExpired=false;
 
         // Initialize the path for storing the avatar
         $avatarPath = null;
@@ -72,9 +72,6 @@ class SocialAuthController extends Controller
                 'provider'              => $request->provider,
                 'password'              => bcrypt(Str::random(16)), // Generate a random password
                 'agree_to_terms'        => false,
-                'isSubscribed'          =>$isSubscribed,
-                'isTrial'               =>$isTrial,
-                'isSubscriptionExpired' => $isSubscriptionExpired,
 
             ]);
         } else {
@@ -94,9 +91,7 @@ class SocialAuthController extends Controller
 
         if($user->role != 'admin'){
                     $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscriptions()->latest()->first() : $user->subscriptions()->latest()->first();
-
                         // return $subscription;
-
                         if(!$subscription){
                             $isSubscribed=false;
                             $isSubscriptionExpired=false;

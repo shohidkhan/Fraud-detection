@@ -108,7 +108,7 @@ class LoginController extends Controller {
                 if($userData->role !== 'admin'){
                     $subscription = $userData->enterpriseUser ? $userData->enterpriseUser->subscriptions()->latest()->first() : $userData->subscriptions()->latest()->first();
 
-                        return $subscription;
+                        // return $subscription;
 
                         if(!$subscription){
                             $isSubscribed=false;

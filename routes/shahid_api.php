@@ -40,13 +40,13 @@ Route::middleware(['jwt.verify'])->group(function () {
         Route::get('/current-subscription-details','subscriptionDetails');
    });
 
-   Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
-// ->middleware(['enterpriseUser','subscribed'])
+   // ->middleware(['enterpriseUser','subscribed'])
    Route::controller(EnterpriseUserController::class)->middleware(['enterpriseUser','subscribed'])->group(function(){
-        Route::post('/enterprise-user-create','userCreate');
-   });
+       Route::post('/enterprise-user-create','userCreate');
+    });
 
 
 });
+Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
 Route::post("/contact", [ContactController::class, "store"]);
 
