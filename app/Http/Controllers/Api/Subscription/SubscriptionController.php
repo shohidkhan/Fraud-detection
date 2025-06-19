@@ -180,7 +180,7 @@ class SubscriptionController extends Controller
 
         $product = Product::retrieve($plan->product_id);
 
-        $subscription = auth()->user()->subscription($plan->slug);
+        $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscription($plan->slug) : auth()->user()->subscription($plan->slug);
 
         $isSubscriptionActive = false;
         $currentPeriodEnd = false;
