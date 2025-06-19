@@ -36,4 +36,16 @@ class EnterpriseUserController extends Controller
 
         return $this->success($user,'user created successfully.',200);
     }
+
+
+
+    public function userList(){
+        $users=User::where('user_id',auth()->user()->id)->get();
+
+        if($users->isEmpty()){
+            return $this->error([],'You did added any users.',422);
+        }
+
+        return $this->success($users,'users',200);
+    }
 }
