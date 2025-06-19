@@ -164,9 +164,9 @@ class SubscriptionController extends Controller
    public function subscriptionDetails(Request $request){
         $userSubscription = Subscription::where('user_id', auth()->user()->id)->latest()->first();
 
-        if (!$userSubscription) {
-            return $this->error([], 'You do not have a subscription', 422);
-        }
+        // if (!$userSubscription) {
+        //     return $this->error([], 'You do not have a subscription', 422);
+        // }
 
         $plan = Plan::where('price_id', $userSubscription->stripe_price)->first();
 
