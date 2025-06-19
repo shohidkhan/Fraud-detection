@@ -36,9 +36,11 @@ Route::middleware(['jwt.verify'])->group(function () {
         Route::get('/suggested','suggested');
         Route::get('/cancel','CancelPayment');
 
+        Route::post('/free-trial','freeTrialSubscription');
         Route::get('/current-subscription-details','subscriptionDetails');
    });
 
+   Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
 // ->middleware(['enterpriseUser','subscribed'])
    Route::controller(EnterpriseUserController::class)->middleware(['enterpriseUser','subscribed'])->group(function(){
         Route::post('/enterprise-user-create','userCreate');
@@ -47,6 +49,4 @@ Route::middleware(['jwt.verify'])->group(function () {
 
 });
 Route::post("/contact", [ContactController::class, "store"]);
-Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
-// Route::post('/')
-Route::post('/free-trial',[SubscriptionController::class,'freeTrialSubscription']);
+

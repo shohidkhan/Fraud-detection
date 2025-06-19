@@ -108,61 +108,56 @@ class SubscriptionController extends Controller
             );
     }
 
-    public function freeTrialSubscription(Request $request){
-         $validator = Validator::make($request->all(), [
+   public function freeTrialSubscription(Request $request){
+        $validator = Validator::make($request->all(), [
             'success_redirect_url' => 'required|string',
             'cancel_redirect_url' => 'required|string',
-            'email'=>'required|email'
         ]);
 
         if ($validator->fails()) {
-            return $this->error([],$validator->errors()->first(),422);
+            return $this->error([], $validator->errors()->first(), 422);
         }
 
+        $user = auth()->user();
 
-
-
-
-
-
-        $user = $request->user();
 
         // return $user;
+
+        if (!$user) {
+            return $this->error([], 'User not authenticated.', 401);
+        }
+
         $plan = Plan::where('slug', 'free')->first();
 
         $isSubscribed = $user->subscriptions()->get();
 
-        if($isSubscribed->isNotEmpty()){
-            return $this->error($isSubscribed,'You can not use free trial. To continue pleas upgrade your plan.');
+        if ($isSubscribed->isNotEmpty()) {
+            return $this->error([], 'You can not use free trial. To continue please upgrade your plan.');
         }
 
-        // return $isSubscribed;
-
-            // return $plan;
         if ($user->trial_used) {
             $isTrialUsed = [
-                'isTrialUsed'=>true
+                'isTrialUsed' => true
             ];
-            return $this->error($isTrialUsed,'You have already used your free trial. Please purchase a plan to continue.',422);
+            return $this->error($isTrialUsed, 'You have already used your free trial. Please purchase a plan to continue.', 422);
         }
 
         Stripe::setApiKey(config('services.stripe.stripe_secret'));
 
-        $checkout = $request->user()
+        $checkout = $user // ✅ use $user directly
             ->newSubscription($plan->slug, $plan->price_id)
             ->trialDays(7)
             ->checkout([
                 'success_url' => $request->success_redirect_url,
                 'cancel_url' => $request->cancel_redirect_url,
-                 'metadata' => [
+                'metadata' => [
                     'price_id' => $plan->price_id,
-                    'type'=>$plan->slug,
-                    'product_id'=>$plan->product_id
+                    'type' => $plan->slug,
+                    'product_id' => $plan->product_id
                 ],
             ]);
 
-
-        return $this->success($checkout->url,'make payment',200);
+        return $this->success($checkout->url, 'make payment', 200);
     }
 
 
