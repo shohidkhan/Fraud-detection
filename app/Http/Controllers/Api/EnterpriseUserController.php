@@ -48,4 +48,8 @@ class EnterpriseUserController extends Controller
 
         return $this->success($users,'users',200);
     }
+    public function userDelete($id){
+        $users=User::findOrFail($id)->delete();
+        return $this->success([],'user deleted',200);
+    }
 }

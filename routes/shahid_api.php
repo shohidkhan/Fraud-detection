@@ -44,6 +44,7 @@ Route::middleware(['jwt.verify'])->group(function () {
    Route::controller(EnterpriseUserController::class)->middleware(['enterpriseUser','subscribed'])->group(function(){
        Route::post('/enterprise-user-create','userCreate');
        Route::get('/enterprise_user_list','userList');
+       Route::post('/enterprise_user_delete/{id}','userDelete');
     });
 
 
