@@ -83,85 +83,61 @@ class LoginController extends Controller {
 
         $credentials = $request->only('email', 'password');
 
-        $userData = User::where('email', $request->email)->first();
-
-        if ($userData && Hash::check($request->password, $userData->password)) {
-
-
-                if (!$token = JWTAuth::attempt($credentials)) {
-                    return $this->error([], 'Invalid credentials', 401);
-                }
-
-                $userData = auth()->user();
-                $isSubscribed=false;
-                $isTrial=false;
-                $isSubscriptionExpired=false;
-
-                 // Count current active tokens
-                $activeTokens = UserToken::where('user_id', $userData->id)
-                    ->orderBy('created_at', 'asc') // oldest first
-                    ->get();
-                 $userAgent = $request->userAgent(); // give browser name
-                //  return $userAgent;
-
-
-                if($userData->role !== 'admin'){
-                    $subscription = $userData->enterpriseUser ? $userData->enterpriseUser->subscriptions()->latest()->first() : $userData->subscriptions()->latest()->first();
-
-                        // return $subscription;
-
-                        if(!$subscription){
-                            $isSubscribed=false;
-                            $isSubscriptionExpired=false;
-                            if($userData->onTrial()){
-                                $isTrial=true;
-                            }else{
-                                $isTrial=false;
-                            }
-                        }else{
-                             if($subscription->type !== 'enterprise'){
-                                if ($activeTokens->count() >= 3) {
-                                    return $this->error([], 'You have reached  three devices allowed for login. Please log out from others devices.', 403);
-                                }
-                            }
-
-                            if($subscription && ($subscription->active() || $subscription->onGracePeriod())){
-                                $isSubscribed=true;
-                            }
-
-                            if($subscription->ended()){
-                                $isSubscriptionExpired=false;
-                            }
-
-                            if($userData->onTrial()){
-                                $isTrial=true;
-                            }
-                        }
-                }
-
-
-
-
-
-
-                UserToken::create([
-                    'user_id' => $userData->id,
-                    'token' => $token,
-                ]);
-
-                $userData->setAttribute('token', $token);
-                $userData->setAttribute('isSubscribed', $isSubscribed);
-                $userData->setAttribute('isSubscriptionExpired', $isSubscriptionExpired);
-                $userData->setAttribute('isTrial', $isTrial);
-
-                // $userData->load([$isSubscribed,$isSubscriptionExpired,$isTrial]);
-
-        } else {
+        if (!$token = JWTAuth::attempt($credentials)) {
             return $this->error([], 'Invalid credentials', 401);
         }
 
+        $userData = auth()->user();
+        $isSubscribed = false;
+        $isTrial = false;
+        $isSubscriptionExpired = false;
+
+        // Count active tokens
+        $activeTokens = UserToken::where('user_id', $userData->id)
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        if($userData->role !== 'admin'){
+            $subscription = $userData->enterpriseUser
+                ? $userData->enterpriseUser->subscriptions()->latest()->first()
+                : $userData->subscriptions()->latest()->first();
+
+            if(!$subscription){
+                $isSubscribed = false;
+                $isSubscriptionExpired = false;
+                $isTrial = $userData->onTrial();
+            }else{
+                if($subscription->type !== 'enterprise'){
+                    if ($activeTokens->count() >= 3) {
+                        return $this->error([], 'You have reached the three devices allowed for login. Please log out from other devices.', 403);
+                    }
+                }
+
+                if($subscription->active() || $subscription->onGracePeriod()){
+                    $isSubscribed = !$subscription->onGracePeriod();
+                }
+
+                if($subscription->ended()){
+                    $isSubscriptionExpired = true;
+                }
+
+                $isTrial = $userData->onTrial();
+            }
+        }
+
+        UserToken::create([
+            'user_id' => $userData->id,
+            'token' => $token, // Consider hashing this!
+        ]);
+
+        $userData->setAttribute('token', $token);
+        $userData->setAttribute('isSubscribed', $isSubscribed);
+        $userData->setAttribute('isSubscriptionExpired', $isSubscriptionExpired);
+        $userData->setAttribute('isTrial', $isTrial);
+
         return $this->success($userData, 'User authenticated successfully', 200);
     }
+
 
     /**
      * Verify Email to send otp
