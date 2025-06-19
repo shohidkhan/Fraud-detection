@@ -40,7 +40,7 @@ class ContactController extends Controller
 
         $admin=User::where('role', 'admin')->first();
 
-        Mail::to($admin->email)->send(new ContactMail($contact));
+        Mail::to('support@xeltrasoftware.com')->send(new ContactMail($contact));
 
         return $this->success([], "Contact message sent successfully", 200);
     }
