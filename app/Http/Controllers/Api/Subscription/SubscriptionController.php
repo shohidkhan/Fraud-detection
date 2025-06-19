@@ -183,13 +183,21 @@ class SubscriptionController extends Controller
         $isSubscriptionActive = false;
         $currentPeriodEnd = false;
 
-        if ($subscription && $subscription->valid()) {
+        if ($subscription->active()) {
             $stripeSubscription = $subscription->asStripeSubscription();
 
             $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
                 ->format('D, F d, Y, g:i A');
 
             $isSubscriptionActive = true;
+        }
+        if ($subscription->onGracePeriod()) {
+            $stripeSubscription = $subscription->asStripeSubscription();
+
+            $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
+                ->format('D, F d, Y, g:i A');
+
+            $isSubscriptionActive = false;
         }
         $userRole=auth()->user()->role;
 
