@@ -39,6 +39,12 @@ Route::middleware(['jwt.verify'])->group(function () {
         Route::post('/free-trial','freeTrialSubscription');
         Route::get('/current-subscription-details','subscriptionDetails')->middleware('subscribed');
 
+        Route::get('/download-invoice/{invoiceId}', function ($invoiceId) {
+            return auth()->user()->downloadInvoice($invoiceId, [
+                'vendor'  => 'Your Company Name',
+                'product' => 'Subscription Plan Name',
+            ]);
+        });
 
    });
 
@@ -47,7 +53,10 @@ Route::middleware(['jwt.verify'])->group(function () {
        Route::post('/enterprise-user-create','userCreate');
        Route::get('/enterprise_user_list','userList');
        Route::post('/enterprise_user_delete/{id}','userDelete');
+
+
     });
+
 
 
 });
