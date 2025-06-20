@@ -163,69 +163,123 @@ class SubscriptionController extends Controller
 
     public function subscriptionDetails(Request $request){
 
-            $user = auth()->user();
+        $user = auth()->user();
 
-            // return $user->subscriptions()->get();
-            // return $user->onTrial();
+        // return $user->subscriptions()->get();
+        // return $user->onTrial();
 
-            if ($user->subscriptions()->active()->count() > 0) {
-        // User has an active paid subscription
-        $userSubscription = Subscription::where('user_id', $user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->latest()->first();
+        if ($user->subscriptions()->active()->count() > 0) {
+            // User has an active paid subscription
+            $userSubscription = Subscription::where('user_id', $user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->latest()->first();
 
-        $plan = Plan::where('price_id', $userSubscription->stripe_price)->first();
-        Stripe::setApiKey(config('services.stripe.stripe_secret'));
-        $product = Product::retrieve($plan->product_id);
+            $plan = Plan::where('price_id', $userSubscription->stripe_price)->first();
+            Stripe::setApiKey(config('services.stripe.stripe_secret'));
+            $product = Product::retrieve($plan->product_id);
 
-        $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscription($plan->slug) : $user->subscription($plan->slug);
+            $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscription($plan->slug) : $user->subscription($plan->slug);
 
-        $isSubscriptionActive = false;
-        $currentPeriodEnd = false;
-
-        if ($subscription->active()) {
-            $stripeSubscription = $subscription->asStripeSubscription();
-            $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
-                ->format('D, F d, Y, g:i A');
-            $isSubscriptionActive = true;
-        } elseif ($subscription->onGracePeriod()) {
-            $stripeSubscription = $subscription->asStripeSubscription();
-            $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
-                ->format('D, F d, Y, g:i A');
             $isSubscriptionActive = false;
-        }
+            $currentPeriodEnd = false;
 
-        $userRole = $user->role;
-
-        $userSubscriptionDetails = [
-            'description' => $product->description ?? '',
-            'plan' => $plan->name,
-            'isSubscriptionActive' => $isSubscriptionActive,
-            'expire_date' => $currentPeriodEnd,
-            'userRole' => $userRole
-        ];
-            } elseif ($user->onTrial()) {
-                // Still on trial and no paid subscription
+            if ($subscription->active()) {
+                $stripeSubscription = $subscription->asStripeSubscription();
+                $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
+                    ->format('D, F d, Y, g:i A');
+                $isSubscriptionActive = true;
+            } elseif ($subscription->onGracePeriod()) {
+                $stripeSubscription = $subscription->asStripeSubscription();
+                $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
+                    ->format('D, F d, Y, g:i A');
                 $isSubscriptionActive = false;
-                $currentPeriodEnd = Carbon::parse($user->trial_ends_at)->format('D, F d, Y, g:i A');
-
-                $userSubscriptionDetails = [
-                    'description' => '',
-                    'plan' => 'Free Trial',
-                    'isSubscriptionActive' => $isSubscriptionActive,
-                    'expire_date' => $currentPeriodEnd,
-                    'userRole' => $user->role
-                ];
-            } else {
-                // No trial and no subscription
-                $userSubscriptionDetails = [
-                    'description' => '',
-                    'plan' => 'No Plan',
-                    'isSubscriptionActive' => false,
-                    'expire_date' => null,
-                    'userRole' => $user->role
-                ];
             }
 
-            return $userSubscriptionDetails;
+            $invoices = $user->invoices();
+
+                $invoiceData = [];
+
+                foreach ($invoices as $invoice) {
+                    Stripe::setApiKey(config('services.stripe.stripe_secret'));
+                    $stripeInvoice = \Stripe\Invoice::retrieve($invoice->id);
+
+                // Get Payment Intent ID (for payment method & transaction ID)
+
+                $plan = Plan::where('price_id', $stripeInvoice->lines->data[0]->price->id ?? '')->first();
+                $planName = $plan ? $plan->slug : 'Unknown Plan';
+
+                // return $planName;
+                // return $paymentIntentId;
+                    $invoiceData[] = [
+                        'id' => $invoice->id,
+                        'total' => $invoice->total(), // formatted total with currency
+                        'date' => $invoice->date()->toFormattedDateString(),
+                        'paid' => $invoice->paid ? 'Yes' : 'No',
+                        'download_url' => $stripeInvoice->hosted_invoice_url, // PDF link
+                        'plan'=>$planName,
+                    ];
+                }
+
+                // return response()->json([
+                //     'invoices' => $invoiceData
+                // ]);
+
+            $userRole = $user->role;
+
+            $userSubscriptionDetails = [
+                'description' => $product->description ?? '',
+                'plan' => $plan->name,
+                'isSubscriptionActive' => $isSubscriptionActive,
+                'expire_date' => $currentPeriodEnd,
+                'userRole' => $userRole,
+                'invoices'=>$invoiceData,
+            ];
+        } elseif ($user->onTrial()) {
+            // Still on trial and no paid subscription
+            $isSubscriptionActive = false;
+            $currentPeriodEnd = Carbon::parse($user->trial_ends_at)->format('D, F d, Y, g:i A');
+             $invoices = $user->invoices();
+
+                $invoiceData = [];
+
+                foreach ($invoices as $invoice) {
+                    Stripe::setApiKey(config('services.stripe.stripe_secret'));
+                    $stripeInvoice = \Stripe\Invoice::retrieve($invoice->id);
+
+                // Get Payment Intent ID (for payment method & transaction ID)
+
+                $plan = Plan::where('price_id', $stripeInvoice->lines->data[0]->price->id ?? '')->first();
+                $planName = $plan ? $plan->slug : 'Unknown Plan';
+
+                // return $planName;
+                // return $paymentIntentId;
+                    $invoiceData[] = [
+                        'id' => $invoice->id,
+                        'total' => $invoice->total(), // formatted total with currency
+                        'date' => $invoice->date()->toFormattedDateString(),
+                        'paid' => $invoice->paid ? 'Yes' : 'No',
+                        'download_url' => $stripeInvoice->hosted_invoice_url, // PDF link
+                        'plan'=>$planName,
+                    ];
+                }
+            $userSubscriptionDetails = [
+                'description' => '',
+                'plan' => 'Free Trial',
+                'isSubscriptionActive' => $isSubscriptionActive,
+                'expire_date' => $currentPeriodEnd,
+                'userRole' => $user->role,
+                'invoices'=>$invoiceData,
+            ];
+        } else {
+            // No trial and no subscription
+            $userSubscriptionDetails = [
+                'description' => '',
+                'plan' => 'No Plan',
+                'isSubscriptionActive' => false,
+                'expire_date' => null,
+                'userRole' => $user->role
+            ];
+        }
+
+        return $userSubscriptionDetails;
 
     }
 
