@@ -72,7 +72,7 @@ class EmailScanningController extends Controller
 
         // return
         if ($fraudCount->email_scan_count >= $product->metadata->email_scan_limit) {
-            return $this->error([], 'You’ve reached  Email scan limit. Upgrade your plan.', 202);
+            return $this->error([], 'You have reached  Email scan limit. Upgrade your plan.', 202);
         }
 
 

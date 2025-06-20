@@ -164,48 +164,56 @@ class SubscriptionController extends Controller
    public function subscriptionDetails(Request $request){
 
         $user = auth()->user();
-        $userSubscription = Subscription::where('user_id', $user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->latest()->first();
 
-        // if (!$userSubscription) {
-        //     return $this->error([], 'You do not have a subscription', 422);
-        // }
+        if($user->onTrial()){
+            $isSubscriptionActive = false;
+            $currentPeriodEnd = Carbon::createFromTimestamp($user->trial_ends_at)
+                    ->format('D, F d, Y, g:i A');
+        }else{
+            $userSubscription = Subscription::where('user_id', $user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->latest()->first();
 
-        $plan = Plan::where('price_id', $userSubscription->stripe_price)->first();
+            // if (!$userSubscription) {
+            //     return $this->error([], 'You do not have a subscription', 422);
+            // }
 
-        if (!$plan) {
-            return $this->error([], 'No plan found for this subscription', 422);
-        }
+            $plan = Plan::where('price_id', $userSubscription->stripe_price)->first();
 
-        Stripe::setApiKey(config('services.stripe.stripe_secret'));
+            if (!$plan) {
+                return $this->error([], 'No plan found for this subscription', 422);
+            }
 
-        $product = Product::retrieve($plan->product_id);
+            Stripe::setApiKey(config('services.stripe.stripe_secret'));
 
-        $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscription($plan->slug) : auth()->user()->subscription($plan->slug);
+            $product = Product::retrieve($plan->product_id);
 
-        $isSubscriptionActive = false;
-        $currentPeriodEnd = false;
-
-        if ($subscription->active()) {
-            $stripeSubscription = $subscription->asStripeSubscription();
-
-            $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
-                ->format('D, F d, Y, g:i A');
-
-            $isSubscriptionActive = true;
-        }
-        if ($subscription->onGracePeriod()) {
-            $stripeSubscription = $subscription->asStripeSubscription();
-
-            $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
-                ->format('D, F d, Y, g:i A');
+            $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscription($plan->slug) : auth()->user()->subscription($plan->slug);
 
             $isSubscriptionActive = false;
+            $currentPeriodEnd = false;
+
+            if ($subscription->active()) {
+                $stripeSubscription = $subscription->asStripeSubscription();
+
+                $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
+                    ->format('D, F d, Y, g:i A');
+
+                $isSubscriptionActive = true;
+            }
+            if ($subscription->onGracePeriod()) {
+                $stripeSubscription = $subscription->asStripeSubscription();
+
+                $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
+                    ->format('D, F d, Y, g:i A');
+
+                $isSubscriptionActive = false;
+            }
         }
-        $userRole=auth()->user()->role;
+
+        $userRole=$user->role;
 
         $userSubscriptionDetails = [
             'description' => $product->description ?? '',
-            'plan' => $plan->name,
+            'plan' => $user->onTrial() ? 'Free Trial':$plan->name,
             'isSubscriptionActive' => $isSubscriptionActive,
             'expire_date' => $currentPeriodEnd,
             'userRole'=>$userRole

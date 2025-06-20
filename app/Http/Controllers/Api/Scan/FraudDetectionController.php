@@ -91,7 +91,7 @@ class FraudDetectionController extends Controller
 
         // return
         if ($fraudCount->file_scan_count >= $product->metadata->file_scan_limit) {
-            return $this->error([], 'You’ve reached the File scan limit. Upgrade your plan.', 202);
+            return $this->error([], 'You have reached the File scan limit. Upgrade your plan.', 422);
         }
 
 
@@ -152,7 +152,7 @@ class FraudDetectionController extends Controller
 
         // Free & Other Plans: Check Limit
         if ($fraudCount->url_scan_count >= $product->metadata->url_scan_limit) {
-            return $this->error([], 'You’ve reached the URL limit. Upgrade your plan.', 202);
+            return $this->error([], 'You have reached the URL limit. Upgrade your plan.', 422);
         }
         return $this->processUrlScan($request->input('url'), $fraudCount);
     }
