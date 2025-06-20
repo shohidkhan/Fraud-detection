@@ -110,10 +110,9 @@ class StripeWebhookController extends Controller
                         'plan_id'          => $plan->id
                     ]);
 
-                     if($user){
-                        $user->trial_ends_at=null;
-                        $user->save();
-                    }
+                    $user->forceFill([
+                        'trial_ends_at' => null,
+                    ])->save();
                 }
 
                 // // Find the local subscription record (in your subscriptions table)
