@@ -75,7 +75,7 @@ class StripeWebhookController extends Controller
                     $StripeSubscription = StripeSubscription::retrieve($stripeSubscriptionId);
                     $items = $StripeSubscription->items->data;
 
-                    
+
                     $localSubscription=Subscription::create([
                         'user_id' => $user->id,
                         'type'=>$type,
@@ -84,6 +84,12 @@ class StripeWebhookController extends Controller
                         'stripe_price'=>$stripePriceId,
                         'quantity'=>1,
                     ]);
+
+                    $user=User::find($user_id);
+
+                    if($user->trial_ends_at){
+                        $user->update(['trial_ends_at'=>null]);
+                    }
 
                     foreach($items as $item){
                         $subscriptionItemId = $item->id;

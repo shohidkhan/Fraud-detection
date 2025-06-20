@@ -168,7 +168,7 @@ class SubscriptionController extends Controller
         if($user->onTrial()){
             $isSubscriptionActive = false;
             $currentPeriodEnd = Carbon::createFromTimestamp($user->trial_ends_at)
-            ->format('D, F d, Y, g:i A');
+            ->format('D, F d, Y');
             return $user->currentPeriodEnd;
         }else{
             $userSubscription = Subscription::where('user_id', $user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->latest()->first();
