@@ -203,8 +203,8 @@ class SubscriptionController extends Controller
 
                 // Get Payment Intent ID (for payment method & transaction ID)
 
-                $plan = Plan::where('price_id', $stripeInvoice->lines->data[0]->price->id ?? '')->first();
-                $planName = $plan ? $plan->slug : 'Unknown Plan';
+                $invoicePlan = Plan::where('price_id', $stripeInvoice->lines->data[0]->price->id ?? '')->first();
+                $planName = $invoicePlan ? $invoicePlan->slug : 'Unknown Plan';
 
                 // return $planName;
                 // return $paymentIntentId;
