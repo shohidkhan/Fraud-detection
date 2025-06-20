@@ -37,9 +37,9 @@ Route::middleware(['jwt.verify'])->group(function () {
         Route::get('/cancel','CancelPayment');
 
         Route::post('/free-trial','freeTrialSubscription');
-        Route::get('/current-subscription-details','subscriptionDetails');
+        Route::get('/current-subscription-details','subscriptionDetails')->middleware('subscribed');
 
-        
+
    });
 
    // ->middleware(['enterpriseUser','subscribed'])
