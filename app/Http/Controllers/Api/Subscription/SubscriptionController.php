@@ -167,6 +167,7 @@ class SubscriptionController extends Controller
 
         if($user->onTrial()){
             $isSubscriptionActive = false;
+            return $user->trial_ends_at;
             $currentPeriodEnd = Carbon::createFromTimestamp($user->trial_ends_at)
                     ->format('D, F d, Y, g:i A');
         }else{
