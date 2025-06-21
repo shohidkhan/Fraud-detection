@@ -89,12 +89,10 @@ class StripeWebhookController extends Controller
                     foreach($items as $item){
                         $subscriptionItemId = $item->id;
                         // Save or update in your local subscription_items table
-                        SubscriptionItem::updateOrCreate(
+                        SubscriptionItem::create(
                             [
                                 'subscription_id' => $localSubscription->id,
                                 'stripe_price' => $stripePriceId,
-                            ],
-                            [
                                 'stripe_id' => $subscriptionItemId,
                                 'stripe_product'=>$product_id,
                                 'quantity'=>1
