@@ -99,10 +99,10 @@ class StripeWebhookController extends Controller
                         );
                     }
                     $plan = Plan::where('price_id', $stripePriceId)->first();
-                    FraudCount::updateOrCreate([
-                        'user_id'          => $user->id,
-                        'plan_id'          => $plan->id
-                    ]);
+                    FraudCount::updateOrCreate(
+                        ['user_id' => $user->id, 'plan_id' => $plan->id],
+                        ['email_scan_count' => 0,'url_scan_count'=>0,'file_scan_count'=>0] // Provide default data to insert/update
+                    );
 
                     if($user->trial_ends_at){
                          $user->forceFill([
