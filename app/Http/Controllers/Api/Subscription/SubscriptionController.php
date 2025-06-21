@@ -163,7 +163,7 @@ class SubscriptionController extends Controller
 
     public function subscriptionDetails(Request $request){
 
-        $user = auth()->user();
+        $user = auth()->user()->enterpriseUser ?? auth()->user();
 
         // return $user->subscriptions()->get();
         // return $user->onTrial();

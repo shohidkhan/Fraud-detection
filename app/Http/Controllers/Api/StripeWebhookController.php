@@ -86,9 +86,6 @@ class StripeWebhookController extends Controller
                     ]);
 
                     $user=User::find($user_id);
-
-
-
                     foreach($items as $item){
                         $subscriptionItemId = $item->id;
                         // Save or update in your local subscription_items table
@@ -110,9 +107,12 @@ class StripeWebhookController extends Controller
                         'plan_id'          => $plan->id
                     ]);
 
-                    $user->forceFill([
-                        'trial_ends_at' => null,
-                    ])->save();
+                    if($user->trial_ends_at){
+                         $user->forceFill([
+                            'trial_ends_at' => null,
+                        ])->save();
+                    }
+
                 }
 
                 // // Find the local subscription record (in your subscriptions table)

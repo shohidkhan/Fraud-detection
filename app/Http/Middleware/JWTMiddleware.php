@@ -23,6 +23,7 @@ class JWTMiddleware
     {
         try {
             $user = JWTAuth::parseToken()->authenticate();
+            return $next($request);
         } catch (Exception $e) {
             if ($e instanceof TokenInvalidException) {
                 return $this->error([], 'Token is Invalid', 401);
@@ -33,6 +34,6 @@ class JWTMiddleware
             }
         }
 
-        return $next($request);
+
     }
 }
