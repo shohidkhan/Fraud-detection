@@ -64,7 +64,6 @@ class StripeWebhookController extends Controller
                         ]);
                     }
                 }else{
-
                     $stripePriceId = $session->metadata->price_id ?? null;
                     $user_id = $session->metadata->user_id ?? null;
                     $type = $session->metadata->type ?? null;
