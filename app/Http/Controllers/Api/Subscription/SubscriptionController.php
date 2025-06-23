@@ -64,7 +64,8 @@ class SubscriptionController extends Controller
                  'metadata' => [
                     'price_id' => $plan->price_id,
                     'type'=>$plan->slug,
-                    'product_id'=>$plan->product_id
+                    'product_id'=>$plan->product_id,
+                    'user_id' => $request->user()->id,
                 ],
             ]);
         return $this->success($checkout->url,'make payment',200);
@@ -144,7 +145,8 @@ class SubscriptionController extends Controller
                 'metadata' => [
                     'price_id' => $plan->price_id,
                     'type' => $plan->slug,
-                    'product_id' => $plan->product_id
+                    'product_id' => $plan->product_id,
+                    'user_id' => $user->id,
                 ],
             ]);
 

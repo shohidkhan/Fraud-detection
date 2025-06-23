@@ -99,10 +99,14 @@ class StripeWebhookController extends Controller
                         );
                     }
                     $plan = Plan::where('price_id', $stripePriceId)->first();
-                    FraudCount::updateOrCreate(
-                        ['user_id' => $user->id, 'plan_id' => $plan->id],
-                        ['email_scan_count' => 0,'url_scan_count'=>0,'file_scan_count'=>0] // Provide default data to insert/update
-                    );
+                    Log::info('User found for Stripe Customer ID:', ['plan' => $plan,'subscription' => $localSubscription, 'user_id' => $user->id]);
+                    if ($plan) {
+                        // Insert into fraud_counts table
+                        FraudCount::updateOrCreate([
+                            'user_id'          => $user->id,
+                            'plan_id'          => $plan->id
+                        ]);
+                    }
 
                     if($user->trial_ends_at){
                          $user->forceFill([

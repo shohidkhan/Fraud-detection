@@ -75,13 +75,13 @@ class RegisterController extends Controller {
             $user->password       = Hash::make($request->input('password')); // Hash the password
 
             $user->save();
-            $token = JWTAuth::fromUser($user);
+            // $token = JWTAuth::fromUser($user);
 
-            $user->setAttribute('token', $token);
+            // $user->setAttribute('token', $token);
 
-            // $this->sendOtp($user);
+            $this->sendOtp($user);
 
-            return $this->success($user, 'Registered success', 201);
+            return $this->success($user, '4 Digit OTP sent to your mail to verify your email.', 201);
         } catch (\Exception $e) {
             return $this->error([], $e->getMessage(), 500);
         }
