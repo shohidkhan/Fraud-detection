@@ -21,6 +21,7 @@ Route::middleware(['jwt.verify'])->group(function () {
        Route::get("/all-scanned",'index')->middleware('subscribed');
        Route::get('/scanned_files','getScannedFiles');
        Route::get('/scanned_url','getScannedUrls');
+       Route::get('/delete_scanned/{id}','deleteScanned')->middleware('subscribed');
    });
 
    Route::controller(EmailScanningController::class)->group(function(){
@@ -53,8 +54,6 @@ Route::middleware(['jwt.verify'])->group(function () {
        Route::post('/enterprise-user-create','userCreate');
        Route::get('/enterprise_user_list','userList');
        Route::post('/enterprise_user_delete/{id}','userDelete');
-
-
     });
 
 

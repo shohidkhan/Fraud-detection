@@ -39,7 +39,7 @@ class FraudDetectionController extends Controller
     public function scanFile(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
+            'file' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx',
         ]);
         $user = $request->user();
 
@@ -242,6 +242,29 @@ class FraudDetectionController extends Controller
         }
 
         return $this->success($scannedFiles,'scanned files',200);
+    }
+
+
+    public function deleteScanned($id){
+
+        $user = auth()->user();
+
+        $scannedFile=Fraud::where('user_id',$user->enterpriseUser ? $user->enterpriseUser->id : $user->id)->where('id',$id)->find($id);
+
+        if(!$scannedFile){
+            return $this->error([],'Scanned file not found.',422);
+        }
+
+        if ($scannedFile->file_url) {
+                $previousImagePath = public_path($scannedFile->file_url);
+                if (file_exists($previousImagePath)) {
+                    unlink($previousImagePath);
+                }
+        }
+
+        $scannedFile->delete();
+
+        return $this->success([],'Scanned file deleted successfully.',200);
     }
 
 }
