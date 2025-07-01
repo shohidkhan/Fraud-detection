@@ -19,9 +19,9 @@ Route::middleware(['jwt.verify'])->group(function () {
        Route::post("/scan-file",  "scanFile")->middleware('subscribed');
        Route::post("/scan-url", "scanUrl")->middleware('subscribed');
        Route::get("/all-scanned",'index')->middleware('subscribed');
-       Route::get('/scanned_files','getScannedFiles');
-       Route::get('/scanned_url','getScannedUrls');
-       Route::get('/delete_scanned/{id}','deleteScanned')->middleware('subscribed');
+       Route::get('/scanned_files','getScannedFiles')->middleware('subscribed');
+       Route::get('/scanned_url','getScannedUrls')->middleware('subscribed');
+       Route::post('/delete_scanned/{id}','deleteScanned')->middleware('subscribed');
    });
 
    Route::controller(EmailScanningController::class)->group(function(){
