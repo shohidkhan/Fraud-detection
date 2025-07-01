@@ -39,7 +39,7 @@ class FraudDetectionController extends Controller
     public function scanFile(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx',
+            'file' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:10248',
         ]);
         $user = $request->user();
 
