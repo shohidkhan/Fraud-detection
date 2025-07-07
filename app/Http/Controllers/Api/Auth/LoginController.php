@@ -92,7 +92,7 @@ class LoginController extends Controller {
 
         if($userData->email_verified_at === null) {
             $this->verifyOTP($userData);
-            return $this->success($userData, 'Please verify your email to login. 4 digit OTP send to your mail to verify your email.', 200);
+            return $this->success($userData, 'Please verify your email to login. 4 digit OTP send to your mail to verify your email.', 422);
         }
         $isSubscribed = false;
         $isTrial = false;
