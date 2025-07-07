@@ -71,9 +71,6 @@ class SubscriptionController extends Controller
         return $this->success($checkout->url,'make payment',200);
     }
 
-
-
-
     public function cancelSubscription(Request $request)
         {
             $subscription = $request->user()->subscriptions()->latest()->first();
@@ -179,7 +176,8 @@ class SubscriptionController extends Controller
                 $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
                     ->format('D, F d, Y, g:i A');
                 $isSubscriptionActive = true;
-            } elseif ($subscription->onGracePeriod()) {
+            }
+            if ($subscription->onGracePeriod()) {
                 $stripeSubscription = $subscription->asStripeSubscription();
                 $currentPeriodEnd = Carbon::createFromTimestamp($stripeSubscription->current_period_end)
                     ->format('D, F d, Y, g:i A');
