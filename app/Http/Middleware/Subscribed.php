@@ -26,19 +26,21 @@ class Subscribed
         // return response($user->enterpriseUser->subscriptions()->latest()->first()->canceled());
 
 
-
+        // return response()->json("ok");
 
         // return response($request->user()->onTrial());
         if($request->user()->onTrial() || $user->role == 'admin'){
-            return $next($request);
+             return response()->json($user);
+            // return $next($request);
         }else{
+            // return response()->json($user);
             $currentSubscription = $user->enterpriseUser ? $user->enterpriseUser->subscriptions()->latest()->first() : $request->user()->subscriptions()->latest()->first();
-            // if(!$request->user()->onTrial() || !$currentSubscription){
-            //     return $this->error([], 'You must subscribe to access this resource. or You may use 7 days trial period.', 403);
-            // }
+            if(!$request->user()->onTrial() || !$currentSubscription){
+                return $this->error([], 'You must subscribe to access this resource. or You may use 7 days trial period.', 403);
+            }
 
-            // $plan = Plan::where('price_id', $currentSubscription->stripe_price)->first();
-            // $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscription($plan->slug) : $request->user()?->subscription($plan->slug);
+            $plan = Plan::where('price_id', $currentSubscription->stripe_price)->first();
+            $subscription = $user->enterpriseUser ? $user->enterpriseUser->subscription($plan->slug) : $request->user()?->subscription($plan->slug);
 
             if (!$currentSubscription) {
                 // No subscription exists — check user trial

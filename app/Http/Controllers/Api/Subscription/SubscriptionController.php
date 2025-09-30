@@ -34,6 +34,8 @@ class SubscriptionController extends Controller
             return $this->error([],$validator->errors()->first(),422);
         }
 
+        // return auth()->user();
+
         $plan = Plan::where('slug', $request->slug)->first();
 
         Stripe::setApiKey(config('services.stripe.stripe_secret'));

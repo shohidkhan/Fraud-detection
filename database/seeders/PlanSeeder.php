@@ -35,8 +35,8 @@ class PlanSeeder extends Seeder
             [
                 'name'=>'Free',
                 'slug' => 'free',
-                'price_id'=>'price_1RYPvYFxgtNXLvTs6OXRBdIS',
-                'product_id'=>'prod_STLVy2V0hhGqox',
+                'price_id'=>'price_1S6TcxFxgtNXLvTsByEGudo7',
+                'product_id'=>'prod_T2YkcCh2svlHG3',
             ],
         ]);
     }

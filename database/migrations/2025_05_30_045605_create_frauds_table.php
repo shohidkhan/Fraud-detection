@@ -15,7 +15,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('user_id');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-            $table->string('analysis_id');
+            // $table->string('analysis_id');
+            $table->string('original_file')->nullable();
             $table->string('file_url')->nullable();
             $table->string('url')->nullable();
             $table->enum('type',['file','url']);

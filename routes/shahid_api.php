@@ -31,8 +31,8 @@ Route::middleware(['jwt.verify'])->group(function () {
    Route::controller(SubscriptionController::class)->group(function(){
         // Route::get('/client_secret','clientSecret');
         // Route::post('/subscription','subscription');
-        Route::post('/create-checkout-session','createCheckoutSession');
-        Route::get('/cancel-subscription','cancelSubscription')->middleware('subscribed');
+        Route::post('/create-checkout-session','createCheckoutSession')->middleware('jwt.verify',);
+        Route::get('/cancel-subscription','cancelSubscription')->middleware(['subscribed']);
         Route::get('/success','SuccessPayment');
         Route::get('/suggested','suggested');
         Route::get('/cancel','CancelPayment');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Scan;
 
+use App\Service\FraudScanService;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\RequestException;
@@ -19,6 +20,11 @@ use Stripe\Stripe;
 class EmailScanningController extends Controller
 {
     use ApiResponse;
+
+    protected $scannedContent;
+    public function __construct(FraudScanService $fraudScanService){
+        $this->scannedContent = $fraudScanService;
+    }
 
     public function scanEmail(Request $request){
         $validator = Validator::make($request->all(),[
@@ -171,22 +177,59 @@ class EmailScanningController extends Controller
             $analyzedEmailLinks = $this->analyzeEmailLinks($emailBody);
         // return $analyzedEmailLinks;
 
-        $systemPrompt  = "At first i am giving you lists of words that you should treat as fraud words or scams and if you find any word from that i given you you should mention that what of fraud it is of word. Here are frauds word advance fee, upfront payment, wire transfer, cryptocurrency, Bitcoin, prepayment required, offshore account, Swiss bank, numbered account, bearer bonds, money laundering, cash only, untraceable funds, overpayment, refund excess, commission splitting, excessive markup, inflated costs, below market rate, too good to be true, guaranteed returns, emergency payment, urgent transfer, immediate funds required, unsigned contract, missing signatures, photocopied documents, expired certificates, invalid license, forged documents, unverified credentials, backdated agreement, altered terms, modified clauses, confidential opportunity, exclusive deal, limited time offer, email only, temporary contact, pressure tactics, immediate decision required, act now, phantom drilling, non-existent wells, fictitious reserves, unproven fields, speculative exploration, guaranteed production, illegal extraction, unauthorized drilling, permit violations, fake shipping documents, bill of lading fraud, cargo switching, secret formula, proprietary technology, revolutionary process, government connections, insider information, political contacts, exclusive rights, sole distributor, monopoly agreement, shell company, nominee director, beneficial ownership concealed, recently incorporated, no operating history, virtual office, related party transaction, conflict of interest, self-dealing, tax haven, unlicensed broker, unregistered agent, unauthorized representative, previous bankruptcy, criminal record, regulatory sanctions, regulatory violation, sanctions breach, embargo circumvention, tax evasion, customs fraud, bribery, kickback, facilitation payment, corrupt practices, anti-money laundering violation, suspicious activity, penalty clauses, liquidated damages, forfeiture provisions, jurisdiction shopping, waiver of rights, limitation of liability, Ponzi scheme, pyramid structure, multi-level marketing, identity theft, stolen credentials, impersonation, phishing attempt, social engineering, pretexting, investment scam, advance fee fraud, blockchain investment, AI trading, algorithmic investment, cloud mining, smart contract, DeFi protocol. You are a cybersecurity expert. Your task is to analyze email content and determine whether the email is safe, suspicious, or malicious. Provide reasoning for your decision. Look for signs of phishing, fraud, urgency, suspicious links, or attempts to get sensitive information. Give me Risk percentage of the email content. If the email is safe, return 'safe'. If it is suspicious, return 'suspicious'. If it is malicious, return 'malicious'. Provide a detailed analysis of the email content and any potential risks. and analyze link in the body of the email  if provided.";
+        $fraudWords = [
+            "advance fee", "upfront payment", "wire transfer", "cryptocurrency", "Bitcoin", "prepayment required",
+            "offshore account", "Swiss bank", "numbered account", "bearer bonds", "money laundering", "cash only",
+            "untraceable funds", "overpayment", "refund excess", "commission splitting", "excessive markup", "inflated costs",
+            "below market rate", "too good to be true", "guaranteed returns", "emergency payment", "urgent transfer",
+            "immediate funds required", "unsigned contract", "missing signatures", "photocopied documents", "expired certificates",
+            "invalid license", "forged documents", "unverified credentials", "backdated agreement", "altered terms",
+            "modified clauses", "confidential opportunity", "exclusive deal", "limited time offer", "email only",
+            "temporary contact", "pressure tactics", "immediate decision required", "act now", "phantom drilling",
+            "non-existent wells", "fictitious reserves", "unproven fields", "speculative exploration", "guaranteed production",
+            "illegal extraction", "unauthorized drilling", "permit violations", "fake shipping documents", "bill of lading fraud",
+            "cargo switching", "secret formula", "proprietary technology", "revolutionary process", "government connections",
+            "insider information", "political contacts", "exclusive rights", "sole distributor", "monopoly agreement",
+            "shell company", "nominee director", "beneficial ownership concealed", "recently incorporated", "no operating history",
+            "virtual office", "related party transaction", "conflict of interest", "self-dealing", "tax haven",
+            "unlicensed broker", "unregistered agent", "unauthorized representative", "previous bankruptcy", "criminal record",
+            "regulatory sanctions", "regulatory violation", "sanctions breach", "embargo circumvention", "tax evasion",
+            "customs fraud", "bribery", "kickback", "facilitation payment", "corrupt practices", "anti-money laundering violation",
+            "suspicious activity", "penalty clauses", "liquidated damages", "forfeiture provisions", "jurisdiction shopping",
+            "waiver of rights", "limitation of liability", "Ponzi scheme", "pyramid structure", "multi-level marketing",
+            "identity theft", "stolen credentials", "impersonation", "phishing attempt", "social engineering", "pretexting",
+            "investment scam", "advance fee fraud", "blockchain investment", "AI trading", "algorithmic investment",
+            "cloud mining", "smart contract", "DeFi protocol"
+        ];
 
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . config('services.fraud_detection.openai_api_key'),
-            ])->post('https://api.openai.com/v1/chat/completions', [
-                'model' => 'gpt-4.1',
-                'messages' => [
-                    ['role' => 'system', 'content' => $systemPrompt],
-                    ['role' => 'user', 'content' => $emailBody],
-                ],
-                'temperature' => 0.3,
-            ]);
-        if ($response->failed()) {
-            return $this->error([], 'Failed to analyze email content. Please try again later.', 500);
-        }
-        $content= $response['choices'][0]['message'] ['content']?? '';
+
+        $jsonFraudWords = json_encode($fraudWords,JSON_PRETTY_PRINT);
+
+
+        $systemPrompt = <<<EOT
+            You are a cybersecurity and fraud detection expert.
+
+            Your task:
+            - Analyze email content and determine whether the email is safe, suspicious, or malicious.
+            - Provide detailed reasoning for your decision.
+            - Look for signs of phishing, fraud, urgency, suspicious links, or attempts to obtain sensitive information.
+            - Highlight any fraud-related words from the provided list using <small style="color:red">fraud word</small> tags.
+            - Analyze any links in the email body for suspicious or malicious content.
+            - Provide a Risk percentage of the email content.
+
+            Fraud words to detect:
+            Frauds words: $jsonFraudWords
+
+            Output rules:
+            - If safe, return: "safe"
+            - If suspicious, return: "suspicious"
+            - If malicious, return: "malicious"
+            - Include detailed analysis with reasoning, Risk percentage, and any fraud words highlighted in red.
+            - Keep your output concise but thorough, covering all potential risks.
+
+            EOT;
+
+        $content =  $this->scannedContent->fraudScan($emailBody,$systemPrompt);
         $data=[
             'links' => $analyzedEmailLinks,
             'resultContent' => $content,

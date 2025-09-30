@@ -22,7 +22,12 @@ class JWTMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         try {
+            // return response()->json("ok");
             $user = JWTAuth::parseToken()->authenticate();
+            // return response()->json(['user' => $user]);
+            if(!$user) {
+                return $this->error([], 'Unauthorized', 401);
+            }
             return $next($request);
         } catch (Exception $e) {
             if ($e instanceof TokenInvalidException) {

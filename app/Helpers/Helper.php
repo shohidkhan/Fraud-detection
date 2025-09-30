@@ -17,7 +17,7 @@ function uploadImage($file, $folder) {
         return null;
     }
 
-    $imageName = $file->getClientOriginalName();
+    $imageName = time() . '.' . $file->getClientOriginalExtension();
     $path      = public_path('uploads/' . $folder);
     if (!file_exists($path)) {
         mkdir($path, 0755, true);

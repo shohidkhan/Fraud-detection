@@ -48,4 +48,9 @@ return [
         'webhook_secret'=>env('STRIPE_WEBHOOK_SECRET')
     ],
 
+
+    'node' => env("BROWSERSHOT_NODE_PATH"),
+    'npm'  => env("BROWSERSHOT_NPM_PATH"),
+    'app_env' => env("APP_ENV"),
+
 ];
