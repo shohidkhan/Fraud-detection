@@ -230,6 +230,15 @@ class EmailScanningController extends Controller
             EOT;
 
         $content =  $this->scannedContent->fraudScan($emailBody,$systemPrompt);
+
+        $html = html_entity_decode($content);
+
+                            // Remove literal backslash-n and backslash-t characters
+        $html = str_replace(['\\n', '\\t', '\\r'], '', $html);
+
+                            // Optional: remove multiple spaces
+        $html = preg_replace('/\s+/', ' ', $html);
+        $html = str_replace('\\"', '"', $html);
         $data=[
             'links' => $analyzedEmailLinks,
             'resultContent' => $content,
