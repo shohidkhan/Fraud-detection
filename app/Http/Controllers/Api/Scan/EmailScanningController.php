@@ -229,20 +229,24 @@ class EmailScanningController extends Controller
 
             EOT;
 
-        $content =  $this->scannedContent->fraudScan($emailBody,$systemPrompt);
+       $content = $this->scannedContent->fraudScan($emailBody, $systemPrompt);
 
         $html = html_entity_decode($content);
 
-                            // Remove literal backslash-n and backslash-t characters
+        // Remove literal backslash-n and backslash-t characters
         $html = str_replace(['\\n', '\\t', '\\r'], '', $html);
 
-                            // Optional: remove multiple spaces
+        // Optional: remove multiple spaces
         $html = preg_replace('/\s+/', ' ', $html);
-        $html = str_replace('\\"', '"', $html);
-        $data=[
+
+        // Fix escaped quotes in HTML attributes
+        $html = str_replace('\"', '"', $html);
+
+        $data = [
             'links' => $analyzedEmailLinks,
-            'resultContent' => $content,
+            'resultContent' => $html, // <-- return cleaned HTML
         ];
+
 
         // $FraudCount=FraudCount::where('user_id',auth()->user()->id)->first();
         $fraudCount->increment('email_scan_count',1);
