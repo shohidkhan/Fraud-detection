@@ -254,13 +254,15 @@ class EmailScanningController extends Controller
     }
 
         function highlightFraudWords($text, $fraudWords) {
-            foreach ($fraudWords as $word) {
-                $pattern = '/(' . preg_quote($word, '/') . ')/i';
-                $replacement = '<small style="color:red">$1</small>';
-                $text = preg_replace($pattern, $replacement, $text);
-            }
-            return $text;
-        }
+    foreach ($fraudWords as $word) {
+        // Regex: only match the word if it's not already inside a <small ...> tag
+        $pattern = '/(?<!<small style="color:red">)(' . preg_quote($word, '/') . ')(?!<\/small>)/i';
+        $replacement = '<small style="color:red">$1</small>';
+        $text = preg_replace($pattern, $replacement, $text);
+    }
+    return $text;
+}
+
 
 
 }
