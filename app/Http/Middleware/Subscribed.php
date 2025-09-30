@@ -30,8 +30,8 @@ class Subscribed
 
         // return response($request->user()->onTrial());
         if($request->user()->onTrial() || $user->role == 'admin'){
-             return response()->json($user);
-            // return $next($request);
+            //  return response()->json($user);
+            return $next($request);
         }else{
             // return response()->json($user);
             $currentSubscription = $user->enterpriseUser ? $user->enterpriseUser->subscriptions()->latest()->first() : $request->user()->subscriptions()->latest()->first();
