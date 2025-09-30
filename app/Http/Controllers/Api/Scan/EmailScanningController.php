@@ -231,20 +231,18 @@ class EmailScanningController extends Controller
 
        $content = $this->scannedContent->fraudScan($emailBody, $systemPrompt);
 
+        // decode HTML entities, cleanup
         $html = html_entity_decode($content);
-
-        // Remove literal backslash-n and backslash-t characters
         $html = str_replace(['\\n', '\\t', '\\r'], '', $html);
-
-        // Optional: remove multiple spaces
         $html = preg_replace('/\s+/', ' ', $html);
-
-        // Fix escaped quotes in HTML attributes
         $html = str_replace('\"', '"', $html);
+
+        // highlight fraud words
+        $html = $this->highlightFraudWords($html, $fraudWords);
 
         $data = [
             'links' => $analyzedEmailLinks,
-            'resultContent' => $html, // <-- return cleaned HTML
+            'resultContent' => $html,
         ];
 
 
@@ -255,7 +253,14 @@ class EmailScanningController extends Controller
         return $this->success($data, 'Email content analyzed successfully.', 200);
     }
 
-
+        function highlightFraudWords($text, $fraudWords) {
+            foreach ($fraudWords as $word) {
+                $pattern = '/(' . preg_quote($word, '/') . ')/i';
+                $replacement = '<small style="color:red">$1</small>';
+                $text = preg_replace($pattern, $replacement, $text);
+            }
+            return $text;
+        }
 
 
 }
